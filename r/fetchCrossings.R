@@ -31,8 +31,9 @@ mirrors <- c("https://overpass-api.de/api/interpreter",
              "https://overpass.kumi.systems/api/interpreter",
              "https://overpass.private.coffee/api/interpreter",
              "https://maps.mail.ru/osm/tools/overpass/api/interpreter")
-# wininet works on the Windows network where curl does not (as for the DEM tiles)
-downloadMethod <- if (.Platform$OS.type == "windows") "wininet" else "libcurl"
+# Windows has two ways to download; which one works depends on the network
+# (wininet worked for the DEM tiles). The server check below tries both.
+downloadMethods <- if (.Platform$OS.type == "windows") c("libcurl", "wininet") else "libcurl"
 skipHighway <- c("proposed", "construction", "abandoned", "disused", "razed", "platform")
 
 # ---- 1. Tiles along the rivers -------------------------------------------------
@@ -69,12 +70,12 @@ logFile <- file.path(dirname(crossingsPath), "fetchLog.txt")
 logLine <- function(...) cat(format(Sys.time(), "%H:%M:%S "), sprintf(...), "\n", sep = "", file = logFile, append = TRUE)
 
 # One try against one server. Returns "ok", or a short reason it failed.
-tryMirror <- function(m, query, dest) {
+tryMirror <- function(m, query, dest, method) {
   tmp <- paste0(dest, ".part")
   url <- paste0(m, "?data=", URLencode(query, reserved = TRUE))
   t0 <- Sys.time()
   err <- tryCatch({
-    suppressWarnings(download.file(url, tmp, mode = "wb", method = downloadMethod, quiet = TRUE)); NULL
+    suppressWarnings(download.file(url, tmp, mode = "wb", method = method, quiet = TRUE)); NULL
   }, error = function(e) conditionMessage(e))
   secs <- as.numeric(Sys.time() - t0, units = "secs")
   if (is.null(err) && !is.null(readTile(tmp))) { file.rename(tmp, dest); return(sprintf("ok (%.0f s)", secs)) }
@@ -85,30 +86,35 @@ tryMirror <- function(m, query, dest) {
   sprintf("failed after %.0f s: %s", secs, reason)
 }
 
-# Which servers answer at all? A tiny query, so a dead server costs seconds, not hours.
+# Which servers answer at all, and by which download method? A tiny query, so a
+# dead server costs seconds, not hours.
 message("Checking Overpass servers...")
-alive <- vapply(mirrors, function(m) {
+routes <- expand.grid(mirror = mirrors, method = downloadMethods, stringsAsFactors = FALSE)
+routes$ok <- vapply(seq_len(nrow(routes)), function(i) {
   oldT <- options(timeout = 30); on.exit(options(oldT))
   probe <- file.path(tileDir, "probe.json")
-  r <- tryMirror(m, "[out:json];node(1);out;", probe); unlink(probe)
-  logLine("probe %s: %s", m, r); message("  ", m, ": ", r)
+  r <- tryMirror(routes$mirror[i], "[out:json];node(1);out;", probe, routes$method[i]); unlink(probe)
+  logLine("probe %s via %s: %s", routes$mirror[i], routes$method[i], r)
+  message("  ", routes$mirror[i], " via ", routes$method[i], ": ", r)
   startsWith(r, "ok")
 }, logical(1))
-if (!any(alive)) stop("No Overpass server answered. Check your connection (try opening ",
-                      mirrors[1], "?data=[out:json];node(1);out; in a browser), then rerun.")
-mirrors <- mirrors[alive]
+if (!any(routes$ok)) stop("No Overpass server answered by any download method. Try opening ",
+                          mirrors[1], "?data=[out:json];node(1);out; in a browser on this computer: ",
+                          "if it fails there too, this network blocks Overpass (try another network).")
+routes <- routes[routes$ok & !duplicated(routes$mirror), ]  # one working method per server
 
 # Passes: each pass tries every missing tile once per live server, so one stubborn
 # tile can't hold up the rest. Later passes wait longer between tries.
 for (pass in 1:4) {
   todo <- which(!file.exists(tiles$file))
   if (!length(todo)) break
-  message(sprintf("Pass %d: %d tiles to fetch from %d server(s)", pass, length(todo), length(mirrors)))
+  message(sprintf("Pass %d: %d tiles to fetch from %d server(s)", pass, length(todo), nrow(routes)))
   for (k in seq_along(todo)) {
     i <- todo[k]
     q <- overpassQuery(tiles$w[i], tiles$s[i])
-    for (m in mirrors) {
-      r <- tryMirror(m, q, tiles$file[i])
+    for (j in seq_len(nrow(routes))) {
+      m <- routes$mirror[j]
+      r <- tryMirror(m, q, tiles$file[i], routes$method[j])
       logLine("tile %g,%g %s: %s", tiles$w[i], tiles$s[i], m, r)
       if (startsWith(r, "ok")) break
       if (grepl("429|Too Many|rate_limited", r)) Sys.sleep(30)  # server says slow down
