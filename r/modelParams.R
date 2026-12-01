@@ -115,15 +115,16 @@ altitudeMultiplier <- function(dem, rate = altitudePenaltyPer1000m, start = alti
 # where a cross-country walker can pick their own line. Choose from its results.
 paceAggregate <- "mean"
 aggregatePace <- function(paceFine, method = paceAggregate, fact = coarseFactor) {
-  switch(method,
-    mean = aggregate(paceFine, fact = fact, fun = "mean", na.rm = TRUE),
-    median = aggregate(paceFine, fact = fact, fun = "median", na.rm = TRUE),
-    # quantile is computed in R, so it is much slower than mean or median on the
-    # continent grid; fine for the validation windows
-    p25 = aggregate(paceFine, fact = fact, na.rm = TRUE,
-                    fun = function(v, ...) if (all(is.na(v))) NA_real_ else quantile(v, 0.25, na.rm = TRUE, names = FALSE)),
-    stop("paceAggregate must be \"mean\", \"median\", or \"p25\"")
-  )
+  if (method == "mean") return(aggregate(paceFine, fact = fact, fun = "mean", na.rm = TRUE))
+  if (method == "median") return(aggregate(paceFine, fact = fact, fun = "median", na.rm = TRUE))
+  # "p25", "p35" and so on: that percentile of the fine cells' pace. Computed in R,
+  # so much slower than mean or median on the continent grid; fine for validation
+  if (grepl("^p[0-9]{1,2}$", method)) {
+    prob <- as.numeric(sub("p", "", method)) / 100
+    return(aggregate(paceFine, fact = fact, na.rm = TRUE,
+                     fun = function(v, ...) if (all(is.na(v))) NA_real_ else quantile(v, prob, na.rm = TRUE, names = FALSE)))
+  }
+  stop("paceAggregate must be \"mean\", \"median\", or a percentile such as \"p25\"")
 }
 
 # Pace (hours per meter) on the fine grid from elevation and land cover, exactly
