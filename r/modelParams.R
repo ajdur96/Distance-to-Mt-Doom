@@ -201,7 +201,14 @@ barrierPatterns <- c(
   # Dam and Lake Mead the only crossings are Navajo Bridge and the two Phantom
   # Ranch footbridges. validateModel.R's canyon test showed the terrain already
   # makes the walls as slow as the real trails, so only the river itself is added.
-  "Colorado" = "^Colorado$"
+  "Colorado" = "^Colorado$",
+  # Canyon rivers below the flow rule, added for the same reason (Dec 2026):
+  #   - Salmon (Idaho), Corn Creek to the Snake: 313 m3/s at White Bird, in one of
+  #     the deepest gorges in the US; even at low flow over 1 m deep and fast.
+  #   - Colorado through Canyonlands, Moab to Lake Powell: about 274 m3/s at Moab,
+  #     about 450 m3/s through Cataract Canyon below the Green (more than the
+  #     Grand Canyon carries today). See riverClip for the stretches.
+  "Salmon" = "^Salmon$"
   # The Mobile and Saguenay come only from hand-drawn lines below: Natural Earth
   # has no Mobile line, and its "Saguenay" lines are the rivers above Lac Saint-Jean.
 )
@@ -232,7 +239,10 @@ riverClip <- list(
   "Missouri" = c(-111.35, -90, 38, 49),
   "Red" = c(-94.1, -91.5, 30.9, 33.9),
   "Snake" = c(-119.2, -116.3, 44.2, 46.8),
-  "Colorado" = c(-114.05, -111.45, 35.7, 36.95)  # Glen Canyon Dam to Lake Mead (canyon only; also drops Argentina's Colorado)
+  # Two stretches of the Colorado (a list holds several boxes); this also drops Argentina's Colorado
+  "Colorado" = list(c(-114.05, -111.45, 35.7, 36.95),   # Grand Canyon: Glen Canyon Dam to Lake Mead
+                    c(-110.45, -109.50, 37.85, 38.62)), # Canyonlands: Moab to Lake Powell at Hite
+  "Salmon" = c(-116.85, -114.66, 44.9, 46.1)           # Corn Creek (end of road) to the Snake
 )
 
 # Lines drawn by hand, (lon, lat) pairs in order downstream.
@@ -366,7 +376,11 @@ bridges <- rbind(
   bridgeRows("Churchill", "Churchill Falls" = c(-64.00, 53.53), "Goose Bay" = c(-60.77, 53.25)),
   bridgeRows("Usumacinta", "Boca del Cerro" = c(-91.43, 17.43), "Emiliano Zapata" = c(-91.77, 17.74)),
   bridgeRows("Colorado", "Glen Canyon Dam Bridge" = c(-111.4836, 36.9372), "Navajo Bridge" = c(-111.6347, 36.8167),
-             "Phantom Ranch footbridges" = c(-112.0892, 36.1009))  # Black and Silver bridges, 130 m: too short for the OSM filter
+             "Phantom Ranch footbridges" = c(-112.0892, 36.1009),  # Black and Silver bridges, 130 m: too short for the OSM filter
+             "Moab (US 191)" = c(-109.573, 38.605), "Hite (Utah 95)" = c(-110.396, 37.871)),  # approximate
+  bridgeRows("Salmon", "Manning Crevice" = c(-116.1165, 45.4016),
+             "Time Zone Bridge (US 95, Riggins)" = c(-116.33, 45.44),   # approximate
+             "White Bird (US 95)" = c(-116.30, 45.76))                  # approximate
   # The Slave and Koksoak have no bridges.
 )
 
@@ -409,11 +423,11 @@ loadBarrierRivers <- function() {
     }
   }
   for (r in names(riverClip)) {
-    b <- riverClip[[r]]
-    kept <- crop(rivers[rivers$river == r], ext(b[1], b[2], b[3], b[4]))
+    boxes <- if (is.list(riverClip[[r]])) riverClip[[r]] else list(riverClip[[r]])
+    kept <- do.call(rbind, lapply(boxes, function(b) crop(rivers[rivers$river == r], ext(b[1], b[2], b[3], b[4]))))
     rivers <- rbind(rivers[rivers$river != r], kept)
     found[[r]] <- nrow(kept)
-    message(sprintf("Kept the %s only between %.1f and %.1f W", r, -b[2], -b[1]))
+    for (b in boxes) message(sprintf("Kept the %s between %.1f and %.1f W", r, -b[2], -b[1]))
   }
   for (h in handDrawnRivers) {
     if (h$use == "fallback" && found[[h$river]] > 0) next
