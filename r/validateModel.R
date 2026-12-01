@@ -216,6 +216,14 @@ coarseWithWalls <- function(paceFine, demFine, cap) {  # the main scripts' 5 km 
   walkable <- aggregate(walkableFine(paceFine, demFine, cap), fact = coarseFactor, fun = "mean", na.rm = TRUE)
   ifel(walkable < minLandFraction, NA, aggregatePace(paceFine, method = paceAggregate))
 }
+# A cap can close the very cell a test starts or ends in (a trailhead on a steep
+# rim, a mountain test area's center). People can stand there, so those cells
+# keep their uncapped pace.
+keepCells <- function(capped, uncapped, xy) {
+  cells <- cellFromXY(capped, xy)
+  capped[cells] <- uncapped[cells]
+  capped
+}
 slopeCapTest <- function(canyonDem = NULL, canyonLandCover = NULL, windowDems = NULL, windowLandCover = NULL) {
   fineC <- finePace(canyon$center[["lon"]], canyon$center[["lat"]], canyon$halfKm, canyonDem, canyonLandCover)
   crs <- crs(fineC$pace)
@@ -223,8 +231,11 @@ slopeCapTest <- function(canyonDem = NULL, canyonLandCover = NULL, windowDems = 
   fromXY <- toXY(canyon$from); targetXY <- toXY(canyon$to)
   canyonRows <- do.call(rbind, lapply(slopeCaps, function(cap) {
     h <- function(p) round(extract(walkingHours(p, fromXY), rbind(targetXY))[1, 1], 1)
-    data.frame(maxSlopeDeg = cap, canyonHours250m = h(maskSteep(fineC$pace, fineC$dem, cap)),
-               canyonHours5km = h(coarseWithWalls(fineC$pace, fineC$dem, cap)))
+    ends <- rbind(fromXY, targetXY)
+    data.frame(maxSlopeDeg = cap,
+               canyonHours250m = h(keepCells(maskSteep(fineC$pace, fineC$dem, cap), fineC$pace, ends)),
+               canyonHours5km = h(keepCells(coarseWithWalls(fineC$pace, fineC$dem, cap),
+                                            aggregatePace(fineC$pace, method = paceAggregate), ends)))
   }))
   rugged <- which(!grepl("control", windows$name))
   windowRows <- do.call(rbind, lapply(rugged, function(i) {
@@ -235,7 +246,8 @@ slopeCapTest <- function(canyonDem = NULL, canyonLandCover = NULL, windowDems = 
     d <- sqrt(pts$x^2 + pts$y^2) / 1000
     pts <- pts[d >= sampleMinKm & d <= sampleMaxKm & is.finite(pts[[3]]), ]
     do.call(rbind, lapply(slopeCaps[!is.na(slopeCaps)], function(cap) {
-      capped <- extract(walkingHours(maskSteep(fine$pace, fine$dem, cap), c(0, 0)), as.matrix(pts[, c("x", "y")]))[, 1]
+      capped <- extract(walkingHours(keepCells(maskSteep(fine$pace, fine$dem, cap), fine$pace, rbind(c(0, 0))), c(0, 0)),
+                        as.matrix(pts[, c("x", "y")]))[, 1]
       ok <- is.finite(capped)
       data.frame(area = w$name, maxSlopeDeg = cap,
                  unreachablePct = round(100 * mean(!ok), 1),
