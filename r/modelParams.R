@@ -193,7 +193,14 @@ barrierPatterns <- c(
   "Tennessee" = "^Tennessee$", "Red" = "^Red$", "Snake" = "^Snake$",
   "Ottawa" = "^Ottawa$", "Nelson" = "^Nelson$", "Peace" = "^Peace$", "Slave" = "^Slave$",
   "Liard" = "^Liard$", "La Grande" = "^La Grande$", "Koksoak" = "^Koksoak$",
-  "Churchill" = "^Churchill$", "Usumacinta" = "^Usumacinta$"
+  "Churchill" = "^Churchill$", "Usumacinta" = "^Usumacinta$",
+  # The one exception to the 1,500 m3/s rule. The Colorado averages only about
+  # 420 m3/s, but through the Grand Canyon its walls pin a walker to the river,
+  # which has no fords and is cold, fast and full of rapids. Between Glen Canyon
+  # Dam and Lake Mead the only crossings are Navajo Bridge and the two Phantom
+  # Ranch footbridges. validateModel.R's canyon test showed the terrain already
+  # makes the walls as slow as the real trails, so only the river itself is added.
+  "Colorado" = "^Colorado$"
   # The Mobile and Saguenay come only from hand-drawn lines below: Natural Earth
   # has no Mobile line, and its "Saguenay" lines are the rivers above Lac Saint-Jean.
 )
@@ -223,7 +230,8 @@ riverClip <- list(
   "Mississippi" = c(-95, -88.5, 28.5, 45.05),
   "Missouri" = c(-111.35, -90, 38, 49),
   "Red" = c(-94.1, -91.5, 30.9, 33.9),
-  "Snake" = c(-119.2, -116.3, 44.2, 46.8)
+  "Snake" = c(-119.2, -116.3, 44.2, 46.8),
+  "Colorado" = c(-114.05, -111.45, 35.7, 36.95)  # Glen Canyon Dam to Lake Mead (canyon only; also drops Argentina's Colorado)
 )
 
 # Lines drawn by hand, (lon, lat) pairs in order downstream.
@@ -355,7 +363,9 @@ bridges <- rbind(
   bridgeRows("Liard", "Liard River (Alaska Hwy)" = c(-126.10, 59.42)),
   bridgeRows("La Grande", "Radisson (LG-2)" = c(-77.50, 53.78)),
   bridgeRows("Churchill", "Churchill Falls" = c(-64.00, 53.53), "Goose Bay" = c(-60.77, 53.25)),
-  bridgeRows("Usumacinta", "Boca del Cerro" = c(-91.43, 17.43), "Emiliano Zapata" = c(-91.77, 17.74))
+  bridgeRows("Usumacinta", "Boca del Cerro" = c(-91.43, 17.43), "Emiliano Zapata" = c(-91.77, 17.74)),
+  bridgeRows("Colorado", "Glen Canyon Dam Bridge" = c(-111.4836, 36.9372), "Navajo Bridge" = c(-111.6347, 36.8167),
+             "Phantom Ranch footbridges" = c(-112.0892, 36.1009))  # Black and Silver bridges, 130 m: too short for the OSM filter
   # The Slave and Koksoak have no bridges.
 )
 
