@@ -61,33 +61,68 @@ readTile <- function(path) {
   if (!is.null(j$remark) && grepl("error", j$remark, ignore.case = TRUE)) return(NULL)  # timed out partway
   j
 }
-fetchTile <- function(w, s, dest) {
-  url <- function(m) paste0(m, "?data=", URLencode(overpassQuery(w, s), reserved = TRUE))
-  for (attempt in 1:3) {
-    for (m in mirrors) {
-      tmp <- paste0(dest, ".part")
-      ok <- tryCatch({
-        suppressWarnings(download.file(url(m), tmp, mode = "wb", method = downloadMethod, quiet = TRUE))
-        TRUE
-      }, error = function(e) FALSE)
-      if (ok && !is.null(readTile(tmp))) return(file.rename(tmp, dest))
-      unlink(tmp)
-    }
-    Sys.sleep(20 * attempt)  # every mirror busy: back off, then try them all again
-  }
-  FALSE
+
+# R gives up on any download after 60 s by default, but a busy Overpass server can
+# take minutes to answer, so allow the full server timeout plus a margin.
+options(timeout = 420)
+logFile <- file.path(dirname(crossingsPath), "fetchLog.txt")
+logLine <- function(...) cat(format(Sys.time(), "%H:%M:%S "), sprintf(...), "\n", sep = "", file = logFile, append = TRUE)
+
+# One try against one server. Returns "ok", or a short reason it failed.
+tryMirror <- function(m, query, dest) {
+  tmp <- paste0(dest, ".part")
+  url <- paste0(m, "?data=", URLencode(query, reserved = TRUE))
+  t0 <- Sys.time()
+  err <- tryCatch({
+    suppressWarnings(download.file(url, tmp, mode = "wb", method = downloadMethod, quiet = TRUE)); NULL
+  }, error = function(e) conditionMessage(e))
+  secs <- as.numeric(Sys.time() - t0, units = "secs")
+  if (is.null(err) && !is.null(readTile(tmp))) { file.rename(tmp, dest); return(sprintf("ok (%.0f s)", secs)) }
+  reason <- if (!is.null(err)) err else if (file.exists(tmp)) {
+    gsub("\\s+", " ", substr(paste(readLines(tmp, n = 15, warn = FALSE), collapse = " "), 1, 160))
+  } else "no reply"
+  unlink(tmp)
+  sprintf("failed after %.0f s: %s", secs, reason)
 }
-todo <- which(!file.exists(tiles$file))
-for (k in seq_along(todo)) {
-  i <- todo[k]
-  ok <- fetchTile(tiles$w[i], tiles$s[i], tiles$file[i])
-  if (!ok) message(sprintf("Failed tile %g, %g (rerun the script to retry)", tiles$w[i], tiles$s[i]))
-  if (k %% 10 == 0) message(k, " of ", length(todo), " tiles fetched")
-  Sys.sleep(1)  # be polite to the public servers
+
+# Which servers answer at all? A tiny query, so a dead server costs seconds, not hours.
+message("Checking Overpass servers...")
+alive <- vapply(mirrors, function(m) {
+  oldT <- options(timeout = 30); on.exit(options(oldT))
+  probe <- file.path(tileDir, "probe.json")
+  r <- tryMirror(m, "[out:json];node(1);out;", probe); unlink(probe)
+  logLine("probe %s: %s", m, r); message("  ", m, ": ", r)
+  startsWith(r, "ok")
+}, logical(1))
+if (!any(alive)) stop("No Overpass server answered. Check your connection (try opening ",
+                      mirrors[1], "?data=[out:json];node(1);out; in a browser), then rerun.")
+mirrors <- mirrors[alive]
+
+# Passes: each pass tries every missing tile once per live server, so one stubborn
+# tile can't hold up the rest. Later passes wait longer between tries.
+for (pass in 1:4) {
+  todo <- which(!file.exists(tiles$file))
+  if (!length(todo)) break
+  message(sprintf("Pass %d: %d tiles to fetch from %d server(s)", pass, length(todo), length(mirrors)))
+  for (k in seq_along(todo)) {
+    i <- todo[k]
+    q <- overpassQuery(tiles$w[i], tiles$s[i])
+    for (m in mirrors) {
+      r <- tryMirror(m, q, tiles$file[i])
+      logLine("tile %g,%g %s: %s", tiles$w[i], tiles$s[i], m, r)
+      if (startsWith(r, "ok")) break
+      if (grepl("429|Too Many|rate_limited", r)) Sys.sleep(30)  # server says slow down
+    }
+    if (k %% 10 == 0) message(sprintf("  %d of %d tried; %d of %d tiles cached", k, length(todo),
+                                      sum(file.exists(tiles$file)), nrow(tiles)))
+    Sys.sleep(pass)  # be polite to the public servers
+  }
+  if (pass < 4 && any(!file.exists(tiles$file))) Sys.sleep(60 * pass)
 }
 missing <- !file.exists(tiles$file)
 if (any(missing)) {
-  stop(sum(missing), " tiles could not be fetched. Rerun to retry; cached tiles are kept.")
+  stop(sum(missing), " tiles still missing after 4 passes. Send me ", logFile,
+       " (it says why each try failed). Rerunning keeps every cached tile.")
 }
 
 # ---- 3. Ways that cross a barrier river -----------------------------------------
