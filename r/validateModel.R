@@ -41,7 +41,7 @@ dir.create(valDir, recursive = TRUE, showWarnings = FALSE)
 windowHalfKm <- 75
 sampleMinKm <- 20       # compare walking hours at points this far from the center...
 sampleMaxKm <- 70       # ...out to this far
-methods <- c("mean", "median", "p25")
+methods <- c("mean", "median", "p25", "p30", "p35", "p40")
 windows <- data.frame(
   name = c("Ridge and Valley (PA)", "Blue Ridge (NC)", "Front Range (CO)", "Cascades (WA)",
            "Sierra Nevada (CA)", "Ozarks (AR)", "Great Plains (KS, control)"),
