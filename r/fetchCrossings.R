@@ -66,6 +66,13 @@ readTile <- function(path) {
 # R gives up on any download after 60 s by default, but a busy Overpass server can
 # take minutes to answer, so allow the full server timeout plus a margin.
 options(timeout = 420)
+# overpass-api.de now answers "406 Not Acceptable" to clients that don't say who
+# they are, and bans clients that keep hitting 406 or 429. So identify the script
+# (descriptive User-Agent and Referer, broad Accept), and stop using a server for
+# the rest of the run as soon as it refuses us.
+projectUrl <- "https://github.com/ajdur96/Distance-to-Mt-Doom"
+options(HTTPUserAgent = paste0("DistanceToMtDoom/1.0 (+", projectUrl, "; R fetchCrossings.R)"))
+requestHeaders <- c(Referer = projectUrl, Accept = "*/*")
 logFile <- file.path(dirname(crossingsPath), "fetchLog.txt")
 logLine <- function(...) cat(format(Sys.time(), "%H:%M:%S "), sprintf(...), "\n", sep = "", file = logFile, append = TRUE)
 
@@ -75,7 +82,7 @@ tryMirror <- function(m, query, dest, method) {
   url <- paste0(m, "?data=", URLencode(query, reserved = TRUE))
   t0 <- Sys.time()
   err <- tryCatch({
-    suppressWarnings(download.file(url, tmp, mode = "wb", method = method, quiet = TRUE)); NULL
+    suppressWarnings(download.file(url, tmp, mode = "wb", method = method, quiet = TRUE, headers = requestHeaders)); NULL
   }, error = function(e) conditionMessage(e))
   secs <- as.numeric(Sys.time() - t0, units = "secs")
   if (is.null(err) && !is.null(readTile(tmp))) { file.rename(tmp, dest); return(sprintf("ok (%.0f s)", secs)) }
@@ -112,16 +119,21 @@ for (pass in 1:4) {
   for (k in seq_along(todo)) {
     i <- todo[k]
     q <- overpassQuery(tiles$w[i], tiles$s[i])
-    for (j in seq_len(nrow(routes))) {
+    if (!any(routes$ok)) stop("Every server has refused the requests. Wait a few hours and rerun; cached tiles are kept.")
+    for (j in which(routes$ok)) {
       m <- routes$mirror[j]
       r <- tryMirror(m, q, tiles$file[i], routes$method[j])
       logLine("tile %g,%g %s: %s", tiles$w[i], tiles$s[i], m, r)
       if (startsWith(r, "ok")) break
-      if (grepl("429|Too Many|rate_limited", r)) Sys.sleep(30)  # server says slow down
+      if (grepl("406|Not Acceptable|403|Forbidden", r)) {      # refused: don't risk a ban
+        message("  ", m, " refused the request; dropping it for this run")
+        routes$ok[j] <- FALSE
+      }
+      if (grepl("429|Too Many|rate_limited", r)) Sys.sleep(60)  # server says slow down
     }
     if (k %% 10 == 0) message(sprintf("  %d of %d tried; %d of %d tiles cached", k, length(todo),
                                       sum(file.exists(tiles$file)), nrow(tiles)))
-    Sys.sleep(pass)  # be polite to the public servers
+    Sys.sleep(1 + pass)  # be polite to the public servers
   }
   if (pass < 4 && any(!file.exists(tiles$file))) Sys.sleep(60 * pass)
 }
