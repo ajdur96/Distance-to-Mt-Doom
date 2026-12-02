@@ -1,0 +1,43 @@
+"area","method","points","medianErrorPct","meanAbsErrorPct","rmsePct","reliefM"
+"Ridge and Valley (PA)","mean",559,3.8,12.5,16.4,460
+"Ridge and Valley (PA)","median",559,-7.2,12.8,18,460
+"Ridge and Valley (PA)","p25",559,-21.2,24.2,27,460
+"Ridge and Valley (PA)","p30",559,-19.3,22.3,25.4,460
+"Ridge and Valley (PA)","p35",559,-15.6,19.7,23.4,460
+"Ridge and Valley (PA)","p40",559,-12.9,17.4,21.6,460
+"Blue Ridge (NC)","mean",554,27,28.4,31.5,1045
+"Blue Ridge (NC)","median",554,16,17.3,20.5,1045
+"Blue Ridge (NC)","p25",554,-6,8.5,10.4,1045
+"Blue Ridge (NC)","p30",554,-1.8,7.8,9.4,1045
+"Blue Ridge (NC)","p35",554,2,8.4,10.3,1045
+"Blue Ridge (NC)","p40",554,6.3,10.1,12.8,1045
+"Front Range (CO)","mean",557,25.1,28.3,34.6,2055
+"Front Range (CO)","median",557,13.7,19.1,24.5,2055
+"Front Range (CO)","p25",557,-7.6,10.9,12.8,2055
+"Front Range (CO)","p30",557,-3,9.9,12.3,2055
+"Front Range (CO)","p35",557,1.2,10.7,13.6,2055
+"Front Range (CO)","p40",557,5.1,12.4,16.5,2055
+"Cascades (WA)","mean",533,44,52.9,60.2,1755
+"Cascades (WA)","median",533,23.4,29.8,37.4,1755
+"Cascades (WA)","p25",533,-7.9,11.8,14.1,1755
+"Cascades (WA)","p30",533,-2.9,9.9,13.7,1755
+"Cascades (WA)","p35",533,2.5,11,16.5,1755
+"Cascades (WA)","p40",533,8.5,15,21.6,1755
+"Sierra Nevada (CA)","mean",554,19.9,22.8,25.3,2896
+"Sierra Nevada (CA)","median",554,4.2,7.5,10.2,2896
+"Sierra Nevada (CA)","p25",554,-15.5,15.4,16.8,2896
+"Sierra Nevada (CA)","p30",554,-11.9,12.1,13.6,2896
+"Sierra Nevada (CA)","p35",554,-8.1,9.1,10.7,2896
+"Sierra Nevada (CA)","p40",554,-4.5,6.9,8.5,2896
+"Ozarks (AR)","mean",549,4.4,8.4,10.9,428
+"Ozarks (AR)","median",549,1.6,7.1,9.6,428
+"Ozarks (AR)","p25",549,-9.8,11.8,14.7,428
+"Ozarks (AR)","p30",549,-7.1,9.7,13,428
+"Ozarks (AR)","p35",549,-4.7,7.8,11.2,428
+"Ozarks (AR)","p40",549,-2.6,6.6,10,428
+"Great Plains (KS, control)","mean",562,-6.2,6.8,9.2,252
+"Great Plains (KS, control)","median",562,-6.2,6.8,9.2,252
+"Great Plains (KS, control)","p25",562,-6.3,6.9,9.2,252
+"Great Plains (KS, control)","p30",562,-6.3,6.9,9.2,252
+"Great Plains (KS, control)","p35",562,-6.3,6.9,9.2,252
+"Great Plains (KS, control)","p40",562,-6.3,6.9,9.2,252

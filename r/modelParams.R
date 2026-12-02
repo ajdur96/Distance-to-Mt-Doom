@@ -35,7 +35,7 @@ middleEarthScaleRange <- c(1.74, 1.81) # about +/-2% (fit RMS and bar end placem
 # prepLandCover2020.R. Download the 30 m file from
 # https://www.cec.org/north-american-environmental-atlas/land-cover-30m-2020/
 # and set landCoverRawPath to it before running prepLandCover2020.R.
-landCoverRawPath <- "C:/Users/avery/Downloads/NA_NALCMS_landcover_2020_30m/data/NA_NALCMS_landcover_2020_30m.tif"
+landCoverRawPath <- "C:\\Users\\avery\\Downloads\\land_cover_2020v2_30m_tif\\land_cover_2020v2_30m_tif\\NA_NALCMS_landcover_2020v2_30m\\data\\NA_NALCMS_landcover_2020v2_30m.tif"
 landCoverPath <- file.path("frodoOutputs", "landCover2020_240m.tif")
 # The 2010 250 m file the map was first built with, kept as a fallback
 landCover2010Path <- "C:/Users/avery/Downloads/land_cover_2010v2_250m_tif/NA_NALCMS_landcover_2010v2_250m/data/NA_NALCMS_landcover_2010v2_250m.tif"
