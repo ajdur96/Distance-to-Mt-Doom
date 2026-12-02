@@ -34,10 +34,12 @@ altitudeRateRange <- c(min = 0.046, mode = 0.063, max = 0.075)
 set.seed(20261123)
 
 if (useRoads) stop("Uncertainty bands are for the walking model; set useRoads <- FALSE.")
-if (paceAggregate != "mean") {
-  message("Note: the bands use mean averaging (the exact shortcut needs it), ",
-          "while the main run uses \"", paceAggregate, "\".")
-}
+# With a percentile (paceAggregate "p40" and so on) the shortcut is exact only for
+# the mean, so each draw scales the main run's own 5 km pace by how much that
+# draw changes the cell's mean pace: draw pace = main pace x (draw mean / base
+# mean). With the base settings that gives the main run's pace exactly, so the
+# 50% band follows the main rings; it is a close approximation, not exact, for
+# the other draws.
 bandDir <- file.path(outDir, "uncertainty")
 dir.create(bandDir, recursive = TRUE, showWarnings = FALSE)
 
@@ -56,25 +58,33 @@ for (k in classes) {
   message("Class sums done for land cover class ", k)
 }
 baseMultiplier <- function(k) if (k == 0) defaultFriction else landCoverFriction$multiplier[k]
-paceFromDraw <- function(multipliers, rate) {
+meanFromDraw <- function(multipliers, rate) {  # exact 5 km mean pace for a draw
   total <- 0
   for (k in classes) {
     s <- classSums[[as.character(k)]]
     total <- total + multipliers[[as.character(k)]] * (s[[1]] + rate * s[[2]])
   }
-  pace <- total / cellCount
+  total / cellCount
+}
+baseMult <- setNames(lapply(classes, baseMultiplier), as.character(classes))
+baseMean <- meanFromDraw(baseMult, altitudePenaltyPer1000m)
+
+# Check: the class sums with the base settings must reproduce a direct mean
+directMean <- aggregate(paceFine, fact = coarseFactor, fun = "mean", na.rm = TRUE)
+gap <- global(abs(baseMean - directMean) / directMean, "max", na.rm = TRUE)[[1]]
+message(sprintf("Shortcut check: largest relative difference from the direct average %.2g", gap))
+if (gap > 1e-4) stop("The class-sum shortcut doesn't match the direct average; check the inputs.")
+
+paceFromDraw <- function(multipliers, rate) {
+  drawMean <- meanFromDraw(multipliers, rate)
+  pace <- if (paceAggregate == "mean") drawMean else paceCoarseNoBarriers * drawMean / baseMean
   pace <- ifel(landFraction < minLandFraction, NA, pace)
   ifel(barrierResult$blocked, NA, pace + barrierResult$ferryAdd)
 }
-
-# Check: the shortcut with the base settings must reproduce the main run's pace
-baseMult <- setNames(lapply(classes, baseMultiplier), as.character(classes))
-check <- paceFromDraw(baseMult, altitudePenaltyPer1000m)
-mainPace <- ifel(barrierResult$blocked, NA, ifel(landFraction < minLandFraction, NA,
-                 aggregate(paceFine, fact = coarseFactor, fun = "mean", na.rm = TRUE) + barrierResult$ferryAdd))
-gap <- global(abs(check - mainPace) / mainPace, "max", na.rm = TRUE)[[1]]
-message(sprintf("Shortcut check: largest relative difference from the direct average %.2g", gap))
-if (gap > 1e-4) stop("The class-sum shortcut doesn't match the direct average; check the inputs.")
+# And the base draw must give the main run's pace
+baseGap <- global(abs(paceFromDraw(baseMult, altitudePenaltyPer1000m) - barrierResult$pace) / barrierResult$pace,
+                  "max", na.rm = TRUE)[[1]]
+if (baseGap > 1e-4) stop("The base draw doesn't reproduce the main run's pace; check the inputs.")
 
 # ---- Draws ------------------------------------------------------------------------
 rtriangle <- function(lo, mode, hi) {

@@ -130,6 +130,7 @@ paceFine <- slopePaceFine * frictionFromLandCover(landCover) * altitudeMultiplie
 paceCoarse <- aggregatePace(paceFine)  # method set by paceAggregate in modelParams.R
 landFraction <- aggregate(walkableFine(paceFine, demFine), fact = coarseFactor, fun = "mean")  # land, minus walls if maxSlopeDeg is set
 paceCoarse <- ifel(landFraction < minLandFraction, NA, paceCoarse)
+paceCoarseNoBarriers <- paceCoarse  # kept for uncertaintyBands.R
 
 # ---- Major rivers as barriers, crossable only at bridge cities ------------
 # Rivers, bridge cities, and the rules for both live in modelParams.R. Rivers
