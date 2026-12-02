@@ -172,8 +172,9 @@ crossingRadiusKm <- 5     # gap opened at each OpenStreetMap crossing (located e
 handCrossingRadiusKm <- 8 # wider gap at hand-listed city points, which are approximate
 maxBridgeSnapKm <- 25     # a crossing farther than this from its river is dropped
 
-# Real crossings. fetchCrossings.R finds every bridge and ferry in OpenStreetMap
-# that crosses a barrier river and writes them to crossingsPath. Without that
+# Real crossings. fetchCrossings.R (OpenStreetMap, all of North America) or
+# nbiCrossings.R (US National Bridge Inventory, plus Natural Earth ferries)
+# writes them to crossingsPath. Without that
 # file, the hand-listed bridge cities below are used, plus Natural Earth ferries.
 crossingsPath <- file.path("frodoOutputs", "crossings", "osmCrossings.csv")
 crossingCrs <- "+proj=laea +lat_0=45 +lon_0=-100 +R=6371007.181 +units=m +no_defs"
@@ -531,7 +532,7 @@ loadCrossings <- function(riversWgs) {
                      source = "hand list")
   if (file.exists(crossingsPath)) {
     osm <- read.csv(crossingsPath, stringsAsFactors = FALSE)
-    osm$source <- "OpenStreetMap"
+    if (!"source" %in% names(osm)) osm$source <- "OpenStreetMap"  # files from fetchCrossings.R
     osmV <- st_as_sf(osm, coords = c("lon", "lat"), crs = 4326)
     handV <- st_as_sf(hand, coords = c("lon", "lat"), crs = 4326)
     covered <- vapply(seq_len(nrow(hand)), function(i) {
@@ -603,7 +604,8 @@ applyRiverBarriers <- function(paceCoarse, riversWgs, clipWgs, crs,
   barrier <- !is.na(rasterize(buffer(rivers, riverBufferM), paceCoarse, touches = TRUE))
   openAt <- function(pts) {
     if (!nrow(pts)) return(barrier & FALSE)
-    radiusKm <- ifelse(pts$source == "OpenStreetMap", crossingRadiusKm, handCrossingRadiusKm)
+    exact <- pts$source %in% c("OpenStreetMap", "National Bridge Inventory")  # surveyed locations
+    radiusKm <- ifelse(exact, crossingRadiusKm, handCrossingRadiusKm)
     !is.na(rasterize(buffer(pts, radiusKm * 1000), paceCoarse, touches = TRUE))
   }
   bridgeOpen <- openAt(crossings[crossings$type != "ferry"])
