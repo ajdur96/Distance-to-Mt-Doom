@@ -113,7 +113,7 @@ altitudeMultiplier <- function(dem, rate = altitudePenaltyPer1000m, start = alti
 #   "p25"    the 25th percentile; assumes a walker finds the gentler quarter of the cell
 # validateModel.R compares these against cost distance run at the full 250 m,
 # where a cross-country walker can pick their own line. Choose from its results.
-paceAggregate <- "mean"
+paceAggregate <- "p40"
 aggregatePace <- function(paceFine, method = paceAggregate, fact = coarseFactor) {
   if (method == "mean") return(aggregate(paceFine, fact = fact, fun = "mean", na.rm = TRUE))
   if (method == "median") return(aggregate(paceFine, fact = fact, fun = "median", na.rm = TRUE))
