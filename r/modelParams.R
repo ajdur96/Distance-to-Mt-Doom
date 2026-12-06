@@ -6,6 +6,12 @@
 #
 # Needs terra, sf, and rnaturalearth loaded first (both scripts do this).
 
+# Tested with terra 1.7-65 and sf 1.0-15. Older terra lacks costDist() and
+# vect(keepgeom =), so stop early with a clear message instead of failing later.
+if (utils::packageVersion("terra") < "1.7.65") {
+  stop("terra ", utils::packageVersion("terra"), " is too old; run install.packages(\"terra\"), then restart R.")
+}
+
 # ---- Middle-earth distances ---------------------------------------------------
 # Straight-line distance from Hobbiton to each milestone, measured in the ME-GIS
 # project's shapefiles (github.com/andrewheiss/me-gis) before scaling. Moria is
@@ -425,7 +431,7 @@ loadBarrierRivers <- function() {
   }
   for (r in names(riverClip)) {
     boxes <- if (is.list(riverClip[[r]])) riverClip[[r]] else list(riverClip[[r]])
-    kept <- do.call(rbind, lapply(boxes, function(b) crop(rivers[rivers$river == r], ext(b[1], b[2], b[3], b[4]))))
+    kept <- Reduce(rbind, lapply(boxes, function(b) crop(rivers[rivers$river == r], ext(b[1], b[2], b[3], b[4]))))
     rivers <- rbind(rivers[rivers$river != r], kept)
     found[[r]] <- nrow(kept)
     for (b in boxes) message(sprintf("Kept the %s between %.1f and %.1f W", r, -b[2], -b[1]))
