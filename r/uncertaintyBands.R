@@ -44,19 +44,54 @@ bandDir <- file.path(outDir, "uncertainty")
 dir.create(bandDir, recursive = TRUE, showWarnings = FALSE)
 
 # ---- Class sums on the 5 km grid (once) -----------------------------------------
-valid <- !is.na(paceFine)  # the main run's walkable fine cells (water and lakes excluded)
-lcClass <- ifel(is.na(landCover) | !(landCover %in% landCoverFriction$class), 0, landCover)
-lcClass <- mask(lcClass, valid, maskvalues = FALSE)
-altitudeAbove <- clamp(demFine - altitudePenaltyStartM, lower = 0, values = TRUE) / 1000
-classes <- sort(setdiff(unique(lcClass)[[1]], 18))  # 0 = no land cover data
-cellCount <- aggregate(valid, fact = coarseFactor, fun = "sum", na.rm = TRUE)
-classSums <- list()
-for (k in classes) {
-  inClass <- lcClass == k
-  pair <- c(ifel(inClass, slopePaceFine, 0), ifel(inClass, slopePaceFine * altitudeAbove, 0))
-  classSums[[as.character(k)]] <- aggregate(pair, fact = coarseFactor, fun = "sum", na.rm = TRUE)
-  message("Class sums done for land cover class ", k)
+# Read the 250 m rasters in strips of rows and add each strip straight into
+# per-class sums held in memory. Building a full 250 m raster per class instead
+# (the first version) wrote over 150 GB of temporary files on the full study area.
+classSumsByStrips <- function(slopeR, lcR, demR, paceR, fact = coarseFactor, stripCoarseRows = 10) {
+  nr <- nrow(slopeR); nc <- ncol(slopeR)
+  ncC <- ceiling(nc / fact); nrC <- ceiling(nr / fact)
+  lcCode <- function(v) { v[is.na(v) | !(v %in% landCoverFriction$class)] <- 0; v }
+  classIds <- c(0, setdiff(landCoverFriction$class, 18))  # 0 = no land cover data; 18 is water
+  A <- B <- matrix(0, nrC * ncC, length(classIds))
+  count <- numeric(nrC * ncC)
+  colC <- (seq_len(nc) - 1) %/% fact
+  rasters <- list(slopeR, lcR, demR, paceR)
+  for (r in rasters) readStart(r)
+  on.exit(for (r in rasters) readStop(r))
+  stripRows <- fact * stripCoarseRows
+  for (row0 in seq(1, nr, by = stripRows)) {
+    n <- min(stripRows, nr - row0 + 1)
+    slope <- readValues(slopeR, row = row0, nrows = n, col = 1, ncols = nc)
+    lc <- lcCode(readValues(lcR, row = row0, nrows = n, col = 1, ncols = nc))
+    alt <- pmax(readValues(demR, row = row0, nrows = n, col = 1, ncols = nc) - altitudePenaltyStartM, 0) / 1000
+    ok <- !is.na(readValues(paceR, row = row0, nrows = n, col = 1, ncols = nc)) & !is.na(slope) & lc != 18
+    rowC <- (row0 - 1 + rep(seq_len(n) - 1, each = nc)) %/% fact
+    cellC <- (rowC * ncC + rep(colC, times = n) + 1)[ok]
+    if (!length(cellC)) next
+    count <- count + tabulate(cellC, nbins = length(count))
+    k <- match(lc[ok], classIds)
+    sums <- rowsum(cbind(slope[ok], slope[ok] * alt[ok]), cellC + (k - 1) * length(count))
+    key <- as.numeric(rownames(sums))
+    A[key] <- A[key] + sums[, 1]
+    B[key] <- B[key] + sums[, 2]
+    message(sprintf("Class sums: rows %d to %d of %d", row0, row0 + n - 1, nr))
+  }
+  template <- rast(nrows = nrC, ncols = ncC, crs = crs(slopeR),
+                   extent = ext(xmin(slopeR), xmin(slopeR) + ncC * fact * res(slopeR)[1],
+                                ymax(slopeR) - nrC * fact * res(slopeR)[2], ymax(slopeR)))
+  present <- which(colSums(A) > 0)
+  sumsList <- lapply(present, function(j) {
+    r <- rast(template, nlyrs = 2); values(r) <- cbind(A[, j], B[, j]); r
+  })
+  names(sumsList) <- as.character(classIds[present])
+  cnt <- rast(template); values(cnt) <- count
+  list(classSums = sumsList, cellCount = cnt, classes = classIds[present])
 }
+sumsResult <- classSumsByStrips(slopePaceFine, landCover, demFine, paceFine)
+classSums <- sumsResult$classSums
+cellCount <- ifel(sumsResult$cellCount > 0, sumsResult$cellCount, NA)
+classes <- sumsResult$classes
+rm(sumsResult); invisible(gc())
 baseMultiplier <- function(k) if (k == 0) defaultFriction else landCoverFriction$multiplier[k]
 meanFromDraw <- function(multipliers, rate) {  # exact 5 km mean pace for a draw
   total <- 0
