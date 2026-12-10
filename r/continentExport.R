@@ -50,23 +50,24 @@ laeaCrs <- "+proj=laea +lat_0=45 +lon_0=-100 +R=6371007.181 +units=m +no_defs"
 # ---- Small helpers ---------------------------------------------------------
 # Download with libcurl. This works with the HTTPS Wikimedia endpoints
 # and avoids the WinINet method, which failed for Wikimedia Commons.
-fetchToFile <- function(url, dest) {
-  tryCatch({
+# Wikidata allows a query 60 s and rate-limits busy clients (HTTP 429), so wait a
+# little past its limit, and on a 429 pause a minute and try once more.
+fetchToFile <- function(url, dest, retries = 1) {
+  oldT <- options(timeout = max(90, getOption("timeout"))); on.exit(options(oldT))
+  err <- tryCatch({
     status <- withCallingHandlers(
-      download.file(
-        url,
-        dest,
-        mode = "wb",
-        method = "libcurl",
-        quiet = TRUE
-      ),
-      warning = function(w) invokeRestart("muffleWarning")
-    )
-    isTRUE(status == 0)
-  }, error = function(e) {
-    message("Download failed: ", conditionMessage(e))
-    FALSE
-  })
+      download.file(url, dest, mode = "wb", method = "libcurl", quiet = TRUE),
+      warning = function(w) invokeRestart("muffleWarning"))
+    if (isTRUE(status == 0)) NULL else "download failed"
+  }, error = function(e) conditionMessage(e))
+  if (is.null(err)) return(TRUE)
+  if (retries > 0 && grepl("429|Too Many", err)) {
+    message("Wikidata says slow down (429); waiting 60 s")
+    Sys.sleep(60)
+    return(fetchToFile(url, dest, retries - 1))
+  }
+  message("Download failed: ", substr(err, 1, 120))
+  FALSE
 }
 fetchJson <- function(url) {
   tmp <- tempfile(fileext = ".json")
@@ -211,7 +212,7 @@ fetchLandmarkTile <- function(lon0, lat0, size, depth = 0) {
     if (identical(bindings, "parseFailed")) ok <- FALSE  # truncated by a timeout
   }
   if (!ok) {
-    if (depth < 2) {
+    if (depth < 4) {  # dense tiles (big cities) time out: split into quarters, down to 1/8 degree
       half <- size / 2
       parts <- lapply(list(c(0, 0), c(half, 0), c(0, half), c(half, half)), function(o)
         fetchLandmarkTile(lon0 + o[1], lat0 + o[2], half, depth + 1))
@@ -251,8 +252,18 @@ for (i in seq_len(nrow(tileGridLL))) {
   landmarkRows[[i]] <- fetchLandmarkTile(tileGridLL$lon0[i], tileGridLL$lat0[i], landmarkTileDeg)
   if (i %% 25 == 0) message(i, " of ", nrow(tileGridLL), " tiles done")
 }
-if (any(vapply(landmarkRows, is.null, logical(1)))) stop("Some Wikidata tiles failed; rerun this section to retry them.")
-landmarkAll <- do.call(rbind, landmarkRows)
+# A few failed tiles only cost a few landmarks, so carry on and say which; stop
+# only if many failed (Wikidata down or blocking). Rerunning retries just the gaps.
+failedTiles <- vapply(landmarkRows, is.null, logical(1))
+if (mean(failedTiles) > 0.02) {
+  stop(sum(failedTiles), " of ", length(failedTiles), " Wikidata tiles failed; wait a while and rerun (finished tiles are kept).")
+}
+if (any(failedTiles)) {
+  warning(sum(failedTiles), " Wikidata tile(s) failed and are left out: ",
+          paste(sprintf("%g, %g", tileGridLL$lon0[failedTiles], tileGridLL$lat0[failedTiles]), collapse = "; "),
+          ". Rerun later to fill them in.", call. = FALSE)
+}
+landmarkAll <- do.call(rbind, landmarkRows[!failedTiles])
 
 landmarkTypes <- tapply(landmarkAll$type, landmarkAll$item,
                         function(x) paste(sort(unique(na.omit(x))), collapse = "; "))
