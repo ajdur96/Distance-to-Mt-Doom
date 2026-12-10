@@ -1,0 +1,24 @@
+{
+"type": "FeatureCollection",
+"name": "chain1_stops",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"features": [
+{ "type": "Feature", "properties": { "label": "Bag End", "role": "start", "step": 0.0, "chainId": 1 }, "geometry": { "type": "Point", "coordinates": [ -77.0846, 38.8888 ] } },
+{ "type": "Feature", "properties": { "label": "Second Battle of Bull Run", "role": "detour", "step": 1.0, "chainId": 1 }, "geometry": { "type": "Point", "coordinates": [ -77.52131, 38.81246 ] } },
+{ "type": "Feature", "properties": { "label": "Battle of Harpers Ferry", "ring": "Bucklebury", "role": "ring", "step": 1.0, "chainId": 1 }, "geometry": { "type": "Point", "coordinates": [ -77.7302, 39.3228 ] } },
+{ "type": "Feature", "properties": { "label": "Big Mountain", "ring": "Bree", "role": "ring", "step": 2.0, "chainId": 1 }, "geometry": { "type": "Point", "coordinates": [ -77.9367, 39.9504 ] } },
+{ "type": "Feature", "properties": { "label": "Kecksburg UFO incident", "ring": "Weathertop", "role": "ring", "step": 3.0, "chainId": 1 }, "geometry": { "type": "Point", "coordinates": [ -79.461388888, 40.184722222 ] } },
+{ "type": "Feature", "properties": { "label": "Nationwide Arena", "ring": "Rivendell", "role": "ring", "step": 4.0, "chainId": 1 }, "geometry": { "type": "Point", "coordinates": [ -83.00611111100001, 39.969283333 ] } },
+{ "type": "Feature", "properties": { "label": "Andrew Johnson National Historic Site", "ring": "Moria", "role": "ring", "step": 5.0, "chainId": 1 }, "geometry": { "type": "Point", "coordinates": [ -82.83709, 36.15624 ] } },
+{ "type": "Feature", "properties": { "label": "Cherokee National Forest", "role": "detour", "step": 6.0, "chainId": 1 }, "geometry": { "type": "Point", "coordinates": [ -83.06371, 35.86652 ] } },
+{ "type": "Feature", "properties": { "label": "Oak Ridge National Laboratory", "ring": "Lothlorien", "role": "ring", "step": 6.0, "chainId": 1 }, "geometry": { "type": "Point", "coordinates": [ -84.316667, 35.933333 ] } },
+{ "type": "Feature", "properties": { "label": "Sanford Stadium", "role": "detour", "step": 7.0, "chainId": 1 }, "geometry": { "type": "Point", "coordinates": [ -83.373333333, 33.949722222 ] } },
+{ "type": "Feature", "properties": { "label": "Battle of Horseshoe Bend", "ring": "Amon Hen", "role": "ring", "step": 7.0, "chainId": 1 }, "geometry": { "type": "Point", "coordinates": [ -85.735277777, 32.982222222 ] } },
+{ "type": "Feature", "properties": { "label": "Tuskegee National Forest", "role": "detour", "step": 8.0, "chainId": 1 }, "geometry": { "type": "Point", "coordinates": [ -85.6072, 32.4764 ] } },
+{ "type": "Feature", "properties": { "label": "Jimmy Carter rabbit incident", "ring": "Dead Marshes", "role": "ring", "step": 8.0, "chainId": 1 }, "geometry": { "type": "Point", "coordinates": [ -84.399722222, 32.04527777700001 ] } },
+{ "type": "Feature", "properties": { "label": "Wakulla Springs", "ring": "Minas Morgul", "role": "ring", "step": 9.0, "chainId": 1 }, "geometry": { "type": "Point", "coordinates": [ -84.305277777000015, 30.233611111 ] } },
+{ "type": "Feature", "properties": { "label": "Apalachicola National Forest", "ring": "Cirith Ungol", "role": "ring", "step": 10.0, "chainId": 1 }, "geometry": { "type": "Point", "coordinates": [ -84.64767, 30.18844 ] } },
+{ "type": "Feature", "properties": { "label": "Lake Seminole", "role": "detour", "step": 11.0, "chainId": 1 }, "geometry": { "type": "Point", "coordinates": [ -84.87, 30.72 ] } },
+{ "type": "Feature", "properties": { "label": "Sand Mountain", "ring": "Mount Doom", "role": "ring", "step": 11.0, "chainId": 1 }, "geometry": { "type": "Point", "coordinates": [ -85.5261, 30.5592 ] } }
+]
+}

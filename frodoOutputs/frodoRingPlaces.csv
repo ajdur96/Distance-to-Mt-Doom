@@ -1,0 +1,48 @@
+"NAME","ADM1NAME","ADM0NAME","POP_MAX","SCALERANK","milestone","cumKm","lon","lat"
+"Baltimore","Maryland","United States of America",2255000,4,"Bucklebury",115,-76.6145820807727,39.2815157864136
+"Fredericksburg","Virginia","United States of America",133134,7,"Bucklebury",115,-77.4607864,38.3035134
+"Harrisburg","Pennsylvania","United States of America",528892,6,"Bree",215,-76.8847492,40.2735999
+"Norfolk","Virginia","United States of America",1047869,3,"Weathertop",385,-76.2800057,36.8499587
+"Lynchburg","Virginia","United States of America",103893,6,"Weathertop",385,-79.1424667,37.4136194
+"Wilkes-Barre","Pennsylvania","United States of America",158913,7,"Weathertop",385,-75.8779373,41.2490442
+"Atlantic City","New Jersey","United States of America",76573,7,"Weathertop",385,-74.4233232,39.3646373
+"Johnstown","Pennsylvania","United States of America",69286,7,"Weathertop",385,-78.9222217,40.327085
+"Boston","Massachusetts","United States of America",4467000,2,"Rivendell",765,-71.0719595,42.331906
+"Columbus","Ohio","United States of America",1270000,6,"Rivendell",765,-82.9919555,39.9819202
+"Hamilton","Ontario","Canada",721053,6,"Rivendell",765,-79.8299958,43.2499815
+"Rock Hill","South Carolina","United States of America",94564,7,"Rivendell",765,-81.03,34.9403854
+"Huntington","West Virginia","United States of America",85396,7,"Rivendell",765,-82.4452883,38.4195787
+"Boston","Massachusetts","United States of America",4467000,2,"Moria",1315,-71.0719595,42.331906
+"Hamilton","Ontario","Canada",721053,6,"Moria",1315,-79.8299958,43.2499815
+"Toledo","Ohio","United States of America",469924,6,"Moria",1315,-83.5529759293567,41.6397875205957
+"Sumter","South Carolina","United States of America",50868,7,"Moria",1315,-80.3417216,33.9206543
+"Detroit","Michigan","United States of America",4101000,2,"Lothlorien",1510,-83.05133408216,42.3335580055957
+"Cincinnati","Ohio","United States of America",1636000,3,"Lothlorien",1510,-84.4588685,39.1638306
+"Charleston","South Carolina","United States of America",411940,6,"Lothlorien",1510,-79.9921047,32.7923769
+"Fort Wayne","Indiana","United States of America",299871,7,"Lothlorien",1510,-85.1299823,41.0803982
+"Barrie","Ontario","Canada",182041,7,"Lothlorien",1510,-79.7000037,44.3837624
+"Sudbury","Ontario","Canada",157857,6,"Amon Hen",2135,-80.9666447,46.4999898
+"Bangor","Maine","United States of America",50213,6,"Amon Hen",2135,-68.7783448,44.801153
+"Brunswick","Georgia","United States of America",47085,6,"Amon Hen",2135,-81.4916515,31.1496865
+"Clarksville","Tennessee","United States of America",132536,7,"Amon Hen",2135,-87.3594328,36.5300816
+"Bloomington","Illinois","United States of America",128979,7,"Amon Hen",2135,-88.9935966,40.4845947
+"Milwaukee","Wisconsin","United States of America",1388000,3,"Dead Marshes",2390,-87.9166732146255,43.0296083543008
+"Birmingham","Alabama","United States of America",1128047,6,"Dead Marshes",2390,-86.8249952,33.5300063
+"Peoria","Illinois","United States of America",172308,6,"Dead Marshes",2390,-89.5786804978922,40.6894401282073
+"Albany","Georgia","United States of America",88766,7,"Dead Marshes",2390,-84.1558299,31.5787301
+"Traverse City","Michigan","United States of America",43189,7,"Dead Marshes",2390,-85.6221745,44.7684418
+"St. Louis","Missouri","United States of America",2199000,2,"Minas Morgul",2670,-90.2419264,38.6369636
+"Gainesville","Florida","United States of America",191097,6,"Minas Morgul",2670,-82.3250373,29.65138
+"Chicoutimi","Québec","Canada",53940,6,"Minas Morgul",2670,-71.0667064,48.4333085
+"Val d'Or","Québec","Canada",20625,6,"Minas Morgul",2670,-77.7666333,48.1166354
+"Oshkosh","Wisconsin","United States of America",72698,7,"Minas Morgul",2670,-88.5425131,44.0251022
+"St. Louis","Missouri","United States of America",2199000,2,"Cirith Ungol",2705,-90.2419264,38.6369636
+"Gainesville","Florida","United States of America",191097,6,"Cirith Ungol",2705,-82.3250373,29.65138
+"Cedar Rapids","Iowa","United States of America",170621,6,"Cirith Ungol",2705,-91.660023,41.9699821
+"Chicoutimi","Québec","Canada",53940,6,"Cirith Ungol",2705,-71.0667064,48.4333085
+"Val d'Or","Québec","Canada",20625,6,"Cirith Ungol",2705,-77.7666333,48.1166354
+"Memphis","Tennessee","United States of America",1081000,3,"Mount Doom",2895,-90.0287770227853,35.1447011551516
+"Timmins","Ontario","Canada",34974,4,"Mount Doom",2895,-81.3333149,48.4665882
+"Daytona Beach","Florida","United States of America",216890,6,"Mount Doom",2895,-81.0230754,29.2105542
+"Green Bay","Wisconsin","United States of America",198611,6,"Mount Doom",2895,-88.0000139,44.5299809
+"Fredericton","New Brunswick","Canada",52337,6,"Mount Doom",2895,-66.6333077,45.9499976
