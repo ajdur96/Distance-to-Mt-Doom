@@ -23,7 +23,7 @@ outDir <- "frodoOutputs"
 ringBasis <- "displacement"  # "displacement" = how far from home; "walked" = cumulative distance walked
 useRoads <- FALSE         # TRUE runs the road variant and writes to frodoOutputsRoads
 roadGradeCap <- 0.07      # roads switchback, so walkers on them never face more than ~7% grade
-runUncertainty <- FALSE   # TRUE adds probability bands around each ring (uncertaintyBands.R; slow)
+runUncertainty <- TRUE   # TRUE adds probability bands around each ring (uncertaintyBands.R; slow)
 
 milestones <- data.frame(
   name = c("Bucklebury", "Bree", "Weathertop", "Rivendell", "Moria",

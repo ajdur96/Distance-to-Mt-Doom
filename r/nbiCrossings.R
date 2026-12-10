@@ -23,7 +23,7 @@ library(rnaturalearth)
 sf_use_s2(FALSE)
 source(Find(file.exists, c("modelParams.R", file.path("r", "modelParams.R"))))
 
-nbiPath <- "C:/Users/avery/Downloads/2025HwyBridgesDelimitedAllStates.txt"  # set to your unzipped file
+nbiPath <- "C:\\Users\\ajdur\\Downloads\\2025HwyBridgesDelimitedAllStates.txt"  # set to your unzipped file
 nbiMinLengthM <- 60   # canyon rivers are narrow (Manning Crevice spans 91 m); the
                       # name and distance checks below do the real filtering
 nbiMatchKm <- 3       # a bridge must lie this close to its river's (Natural Earth) line

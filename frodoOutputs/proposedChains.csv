@@ -1,0 +1,45 @@
+"chainId","chainDirection","step","ring","label","type","sitelinks","lon","lat","detourLabel","detourLon","detourLat","targetLegKm","estLegKm","estErrorKm","chainScore"
+1,"North",1,"Bucklebury","Battle of Harpers Ferry","battle",13,-77.7302,39.3228,"Second Battle of Bull Run",-77.52131,38.81246,115,112,-3,397
+1,"North",2,"Bree","Big Mountain","mountain",7,-77.9367,39.9504,"",NA,NA,100,86,-14,397
+1,"North",3,"Weathertop","Kecksburg UFO incident","UFO sighting; unidentified flying object",10,-79.461388888,40.184722222,"",NA,NA,170,170,0,397
+1,"North",4,"Rivendell","Nationwide Arena","multi-purpose stadium",27,-83.006111111,39.969283333,"",NA,NA,380,412,32,397
+1,"North",5,"Moria","Andrew Johnson National Historic Site","National Historic Site",5,-82.83709,36.15624,"",NA,NA,550,553,3,397
+1,"North",6,"Lothlorien","Oak Ridge National Laboratory","United States national laboratory",27,-84.316667,35.933333,"Cherokee National Forest",-83.06371,35.86652,195,192,-3,397
+1,"North",7,"Amon Hen","Battle of Horseshoe Bend","battle",13,-85.735277777,32.982222222,"Sanford Stadium",-83.373333333,33.949722222,625,609,-16,397
+1,"North",8,"Dead Marshes","Jimmy Carter rabbit incident","incident",14,-84.399722222,32.045277777,"Tuskegee National Forest",-85.6072,32.4764,255,233,-22,397
+1,"North",9,"Minas Morgul","Wakulla Springs","spring",6,-84.305277777,30.233611111,"",NA,NA,280,264,-16,397
+1,"North",10,"Cirith Ungol","Apalachicola National Forest","proclaimed forest",10,-84.64767,30.18844,"",NA,NA,35,44,9,397
+1,"North",11,"Mount Doom","Sand Mountain","hill; mountain",4,-85.5261,30.5592,"Lake Seminole",-84.87,30.72,190,168,-22,397
+2,"East",1,"Bucklebury","NS Savannah","merchant vessel; museum ship; nuclear-powered ship",22,-76.555417,39.258472,"Shady Grove",-77.164722222,39.12,115,94,-21,646
+2,"East",2,"Bree","Dutch Wonderland","amusement park",5,-76.2184,40.0277,"",NA,NA,100,101,1,646
+2,"East",3,"Weathertop","Institute for Advanced Study","archives; research institute",39,-74.667777777,40.331666666,"ENIAC",-75.191111111,39.952222222,170,168,-2,646
+2,"East",4,"Rivendell","Gillette Stadium","stadium",48,-71.264344444,42.090944444,"MetLife Stadium",-74.074444444,40.813611111,380,399,19,646
+2,"East",5,"Moria","Big Moose Lake","glacial lake",6,-74.8512,43.8294,"USS Constitution",-71.0556,42.3721,550,480,-70,646
+2,"East",6,"Lothlorien","Canadian Tire Centre","arena; multi-purpose hall",30,-75.927222222,45.296944444,"",NA,NA,195,242,47,646
+2,"East",7,"Amon Hen","Inco Superstack","flue-gas stack",9,-81.056508333,46.480063888,"Bon Echo Provincial Park",-77.266111111,44.911388888,625,674,49,646
+2,"East",8,"Dead Marshes","Cartier","commune",4,-81.553888888,46.706388888,"",NA,NA,255,64,-191,646
+2,"East",9,"Minas Morgul","Lake Ojibway","glacial lake",7,-80,48,"",NA,NA,280,268,-12,646
+2,"East",10,"Cirith Ungol","Larder Lake","lake",6,-79.642222222,48.085277777,"",NA,NA,35,42,7,646
+2,"East",11,"Mount Doom","Cathedral of St Teresa of Avila","cathedral; church building",7,-78.1175,48.573055555,"Lac Osisko",-78.9942,48.25,190,187,-3,646
+3,"South",1,"Bucklebury","Battle of the Wilderness","battle",25,-77.756388888,38.3175,"First Battle of Bull Run",-77.5225,38.815,115,113,-2,386
+3,"South",2,"Bree","Battle of Yellow Tavern","battle",13,-77.4552,37.6599,"",NA,NA,100,97,-3,386
+3,"South",3,"Weathertop","Fairview, Virginia","Wikimedia disambiguation page",4,-78.466664,36.81542,"",NA,NA,170,168,-2,386
+3,"South",4,"Rivendell","Battle of Waxhaws","battle",14,-80.62579167,34.74195278,"South Atlantic states",-80,35,380,404,24,386
+3,"South",5,"Moria","Big Sandy Expedition","military expedition",4,-82.6733,37.5956,"Peachoid",-81.685833333,35.095277777,550,545,-5,386
+3,"South",6,"Lothlorien","Adena culture","archaeological culture",24,-83.950833333,38.0725,"",NA,NA,195,189,-6,386
+3,"South",7,"Amon Hen","Battle of Decatur","battle",6,-86.986,34.614,"Cumberland Plateau",-85,36,625,649,24,386
+3,"South",8,"Dead Marshes","Talladega National Forest","forest; proclaimed forest",9,-86.4625,33.1961,"Talladega Superspeedway",-86.07,33.566111111,255,251,-4,386
+3,"South",9,"Minas Morgul","Boll Weevil Monument","monument",10,-85.854027777,31.314444444,"",NA,NA,280,281,1,386
+3,"South",10,"Cirith Ungol","Florida Caverns State Park","Florida state park; show cave",7,-85.233055555,30.813888888,"",NA,NA,35,107,72,386
+3,"South",11,"Mount Doom","Ochlockonee River State Park","Florida state park",3,-84.485,29.9991,"Florida State Capitol",-84.281388888,30.438055555,190,199,9,386
+4,"West",1,"Bucklebury","Battle of South Mountain","battle",16,-77.62161,39.48501,"Discovery",-77.445223888,38.911371944,115,113,-2,469
+4,"West",2,"Bree","Battle of Cedar Creek","battle",14,-78.3043,39.0193,"Battle of Antietam",-77.744722222,39.473333333,100,98,-2,469
+4,"West",3,"Weathertop","Fallingwater","historic house museum; single-family detached home",61,-79.468055555,39.906388888,"",NA,NA,170,180,10,469
+4,"West",4,"Rivendell","Historic Crew Stadium","association football venue; stadium",25,-82.991111111,40.009444444,"",NA,NA,380,404,24,469
+4,"West",5,"Moria","Nolichucky Dam","dam",4,-82.86682,36.06482,"",NA,NA,550,571,21,469
+4,"West",6,"Lothlorien","Oconee Nuclear Station","nuclear power plant",8,-82.8981,34.7939,"",NA,NA,195,180,-15,469
+4,"West",7,"Amon Hen","McKamey Manor","haunted attraction",6,-87.26154,35.41778,"Six Flags Over Georgia",-84.5507,33.7679,625,632,7,469
+4,"West",8,"Dead Marshes","Legion Field","stadium",13,-86.842777777,33.511388888,"Rosenbaum House",-87.680278,34.792778,255,305,50,469
+4,"West",9,"Minas Morgul","Tombigbee National Forest","forest; proclaimed forest",6,-88.9175,33.9923,"Stand in the Schoolhouse Door",-87.544,33.208111111,280,288,8,469
+4,"West",10,"Cirith Ungol","Vaught–Hemingway Stadium","stadium",6,-89.534167,34.361944,"",NA,NA,35,90,55,469
+4,"West",11,"Mount Doom","SS Sultana","packet boat; paddle steamer; shipwreck; steamboat",18,-90.114444444,35.190555555,"",NA,NA,190,137,-53,469
